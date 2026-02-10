@@ -160,7 +160,12 @@ impl InputController {
                 if self.state.phase == InputPhase::SelectingCommand {
                     self.confirm_command()
                 } else if self.state.phase == InputPhase::EditingPlaceholder {
-                    if self.placeholder_filled() {
+                    // Space is a "jump to next placeholder" accelerator for most placeholders.
+                    // But the last placeholder frequently represents a free-form, rest-of-line value
+                    // (e.g. comment/title/expression) where spaces are expected.
+                    if self.active_placeholder_is_last() {
+                        self.append_placeholder(' ')
+                    } else if self.placeholder_filled() {
                         self.next_placeholder();
                         InputResult::Updated(self.state.clone())
                     } else {
@@ -571,6 +576,14 @@ impl InputController {
         false
     }
 
+    fn active_placeholder_is_last(&self) -> bool {
+        let Some(idx) = self.state.active_placeholder else {
+            return false;
+        };
+        let len = self.state.placeholder_bindings.len();
+        len > 0 && idx + 1 == len
+    }
+
     fn all_required_filled(&self) -> bool {
         self.state.placeholder_bindings.iter().all(|binding| {
             if binding.spec.required {
@@ -733,7 +746,7 @@ fn remove_char_at(buf: &mut String, cursor: usize) {
 mod tests {
     use super::*;
     use crate::command::parse_command_spec;
-    use crate::state::{InputKey, InputPhase};
+    use crate::state::{InputKey, InputPhase, InputResult};
 
     fn build_controller() -> InputController {
         let mut controller = InputController::new();
@@ -816,5 +829,30 @@ mod tests {
         controller.handle_key(InputKey::Tab);
         assert_eq!(controller.state().phase, InputPhase::SelectingCommand);
         assert!(!controller.state().completion_candidates.is_empty());
+    }
+
+    #[test]
+    fn space_in_last_placeholder_inserts_space() {
+        let mut controller = build_controller();
+        controller.handle_key(InputKey::Char('b'));
+        controller.handle_key(InputKey::Tab);
+        controller.handle_key(InputKey::Enter);
+
+        // Fill the first placeholder (<addr>) then Space jumps to the next ([comment]).
+        controller.handle_key(InputKey::Char('1'));
+        controller.handle_key(InputKey::Char(' '));
+        assert_eq!(controller.state().active_placeholder, Some(1));
+
+        // The last placeholder should accept spaces as input (multi-word comment).
+        controller.handle_key(InputKey::Char('a'));
+        controller.handle_key(InputKey::Char(' '));
+        controller.handle_key(InputKey::Char('b'));
+        assert_eq!(controller.state().active_placeholder, Some(1));
+        assert_eq!(controller.state().placeholder_bindings[1].value, "a b");
+
+        match controller.handle_key(InputKey::Enter) {
+            InputResult::Completed(cmd) => assert_eq!(cmd, "br add 1 a b"),
+            other => panic!("expected Completed, got {other:?}"),
+        }
     }
 }

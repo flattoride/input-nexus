@@ -18,7 +18,7 @@ Integrate and extend `input-nexus` as the single source of truth for command pal
 ## Integration (Renderer Adapter)
 
 1. Add dependency:
-   - `input-nexus = "0.2.0"`
+   - `input-nexus = "0.2.1"`
    - For local dev: use `[patch.crates-io] input-nexus = { path = "../input-nexus" }`
 1. Construct an `InputController`:
    - `InputController::new()` then `register_context` + `register_command`, or
@@ -68,6 +68,9 @@ Use these rules to avoid “why didn’t that key work?” issues:
 - `Enter`:
   - `SelectingCommand`: confirm the selected command; enter `EditingPlaceholder` if it has placeholders.
   - `EditingPlaceholder`: complete only when all required placeholders are filled; otherwise move to next placeholder.
+- `Space`:
+  - `SelectingCommand`: confirm the selected command (same as `Enter`).
+  - `EditingPlaceholder`: jump to next placeholder when not on the last placeholder; insert space when on the last placeholder (free-form rest-of-line values like comment/title/expression).
 - `Backspace` in `EditingPlaceholder`:
   - Deletes inside the active placeholder.
   - When the placeholder becomes empty, it stays in placeholder editing (so the UI can keep showing `<name>`).
