@@ -1,0 +1,20 @@
+[package]
+name = "input-nexus"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Data-driven command palette / completion engine (logic-only) reusable across TUI/GUI renderers."
+repository = "https://github.com/flattoride/input-nexus"
+readme = "README.md"
+rust-version = "1.85"
+keywords = ["command-palette", "completion", "input", "tui", "gui"]
+categories = ["command-line-interface", "development-tools"]
+
+[dependencies]
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = "0.3"
+
+[dev-dependencies]
+crossterm = "0.27"
+ratatui = "0.27"
