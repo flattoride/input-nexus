@@ -32,7 +32,10 @@ fn backspace_steps_out_after_placeholder_clears() {
     // 删除一位后仍在占位编辑阶段
     controller.handle_key(InputKey::Backspace);
     assert_eq!(controller.state().phase, InputPhase::EditingPlaceholder);
-    // 再删除一位（占位内容为空）将回到 Idle
+    // 再删除一位后（占位内容为空）仍保持占位编辑阶段
+    controller.handle_key(InputKey::Backspace);
+    assert_eq!(controller.state().phase, InputPhase::EditingPlaceholder);
+    // 占位为空时再按一次 Backspace 才会退出占位编辑并回到 Idle
     controller.handle_key(InputKey::Backspace);
     assert_eq!(controller.state().phase, InputPhase::Idle);
     assert!(controller.state().selected_command.is_none());

@@ -774,6 +774,19 @@ mod tests {
         controller.handle_key(InputKey::Enter);
         controller.handle_key(InputKey::Char('1'));
         controller.handle_key(InputKey::Backspace);
+        // First backspace clears the placeholder value but keeps editing.
+        assert_eq!(controller.state().phase, InputPhase::EditingPlaceholder);
+        assert_eq!(
+            controller
+                .state()
+                .placeholder_bindings
+                .get(0)
+                .map(|b| b.value.as_str()),
+            Some("")
+        );
+
+        // Second backspace at the placeholder start aborts placeholder editing.
+        controller.handle_key(InputKey::Backspace);
         assert_eq!(controller.state().phase, InputPhase::Idle);
         assert!(controller.state().selected_command.is_none());
     }
@@ -785,6 +798,7 @@ mod tests {
         controller.handle_key(InputKey::Tab);
         controller.handle_key(InputKey::Enter);
         controller.handle_key(InputKey::Char('1'));
+        controller.handle_key(InputKey::Backspace);
         controller.handle_key(InputKey::Backspace);
         controller.handle_key(InputKey::Tab);
         assert_eq!(controller.state().phase, InputPhase::SelectingCommand);
