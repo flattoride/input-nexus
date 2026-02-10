@@ -71,4 +71,5 @@ pub fn map_crossterm_key(ev: KeyEvent) -> Option<InputKey> {
 ## Grouping (Command Sources)
 
 - Use `CommandSpec.context_id` to group candidates (e.g. `lldb` / `script` / `internal`).
+- Use `CommandSpec.group` for sub-grouping (e.g. scripts metadata: `group = "aslr"`).
 - Use `controller.contexts()` / `controller.context(id)` to fetch display metadata like `description` and `prefix`.

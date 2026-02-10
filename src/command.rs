@@ -45,6 +45,8 @@ impl PlaceholderSpec {
 pub struct CommandSpec {
     pub id: String,
     pub context_id: String,
+    /// Optional group label for UI grouping (e.g. "Scripts", "LLDB Builtin", "ASLR").
+    pub group: Option<String>,
     pub template: String,
     pub description: String,
     pub placeholders: Vec<PlaceholderSpec>,
@@ -62,11 +64,18 @@ impl CommandSpec {
         Self {
             id: id.into(),
             context_id: context_id.into(),
+            group: None,
             template: template.into(),
             description: description.into(),
             placeholders: Vec::new(),
             allows_empty_result: false,
         }
+    }
+
+    /// Set a UI grouping label for this command.
+    pub fn with_group(mut self, group: impl Into<String>) -> Self {
+        self.group = Some(group.into());
+        self
     }
 
     /// 设置占位符。

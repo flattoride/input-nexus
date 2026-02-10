@@ -38,8 +38,10 @@ See `references/integration.md` for adapter patterns and concrete mappings.
    - `command_set![ "id" => "ctx" => "br add <addr> [comment]" => "desc", ... ]`
    - `register_from_template(id, ctx, template, desc)` for runtime injection (scripts/plugins).
 1. Use `update_placeholder_choices(command_id, placeholder, choices)` to inject dynamic lists (modules, processes, recent symbols, etc.).
-1. Group in the UI by `CommandSpec.context_id`.
-   - Use `InputController::contexts()` / `InputController::context(id)` to render context labels/descriptions (source grouping like built-in/script/internal).
+1. Group in the UI:
+   - Primary: `CommandSpec.context_id` (source grouping like built-in/script/internal).
+   - Optional: `CommandSpec.group` for sub-grouping within a context (e.g. scripts/aslr).
+   - Use `InputController::contexts()` / `InputController::context(id)` to render context labels/descriptions.
 
 ## Renderer Contract (What To Draw)
 
