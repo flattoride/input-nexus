@@ -18,7 +18,7 @@ Integrate and extend `input-nexus` as the single source of truth for command pal
 ## Integration (Renderer Adapter)
 
 1. Add dependency:
-   - `input-nexus = "0.1.0"`
+   - `input-nexus = "0.2.0"`
    - For local dev: use `[patch.crates-io] input-nexus = { path = "../input-nexus" }`
 1. Construct an `InputController`:
    - `InputController::new()` then `register_context` + `register_command`, or
