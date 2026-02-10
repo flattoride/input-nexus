@@ -68,3 +68,7 @@ pub fn map_crossterm_key(ev: KeyEvent) -> Option<InputKey> {
   - Highlight the active placeholder (`state.active_placeholder`).
   - If `!state.choice_candidates.is_empty()`, render a “choices” list and highlight `state.choice_index.unwrap_or(0)`.
 
+## Grouping (Command Sources)
+
+- Use `CommandSpec.context_id` to group candidates (e.g. `lldb` / `script` / `internal`).
+- Use `controller.contexts()` / `controller.context(id)` to fetch display metadata like `description` and `prefix`.

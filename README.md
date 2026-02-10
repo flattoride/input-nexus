@@ -30,6 +30,9 @@ Input Nexus 是一个数据驱动的输入/命令中心，负责候选匹配、�
    ```
 2. 通过 `handle_key` 消费按键事件，驱动 `InputState`、历史、补全。
 3. 渲染器读取 `InputState`（当前缓冲、候选列表、占位）以绘制提示、Tab 下划线等。
+4. 分组/来源展示：
+   - 每个候选都有 `CommandSpec.context_id`，渲染器可据此分组（例如 `lldb` / `script` / `internal`）。
+   - 通过 `controller.contexts()` / `controller.context("lldb")` 获取上下文的描述、前缀等 UI 元信息。
 
 ## 示例故事
 

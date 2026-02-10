@@ -136,6 +136,12 @@ pub fn parse_command_spec(
     CommandSpec::new(id, context_id, base.join(" "), description).with_placeholders(placeholders)
 }
 
+impl fmt::Display for CommandSpec {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} - {}", self.template, self.description)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,11 +152,5 @@ mod tests {
         assert_eq!(spec.template, "cmd sub");
         assert_eq!(spec.placeholders.len(), 2);
         assert!(spec.placeholders[0].required);
-    }
-}
-
-impl fmt::Display for CommandSpec {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} - {}", self.template, self.description)
     }
 }

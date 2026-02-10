@@ -39,7 +39,7 @@ See `references/integration.md` for adapter patterns and concrete mappings.
    - `register_from_template(id, ctx, template, desc)` for runtime injection (scripts/plugins).
 1. Use `update_placeholder_choices(command_id, placeholder, choices)` to inject dynamic lists (modules, processes, recent symbols, etc.).
 1. Group in the UI by `CommandSpec.context_id`.
-   - `CommandContext` exists but `InputController` does not currently expose a `contexts()` accessor; keep your own context map in the host app if you want to render context labels/descriptions.
+   - Use `InputController::contexts()` / `InputController::context(id)` to render context labels/descriptions (source grouping like built-in/script/internal).
 
 ## Renderer Contract (What To Draw)
 

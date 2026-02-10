@@ -31,6 +31,12 @@ pub struct InputController {
     registry: Vec<CommandSpec>,
 }
 
+impl Default for InputController {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl InputController {
     /// 目前仅返回默认空状态。
     pub fn new() -> Self {
@@ -52,6 +58,25 @@ impl InputController {
         } else {
             self.registry.push(spec);
         }
+    }
+
+    /// Return the registered command contexts.
+    ///
+    /// Use this for UI grouping and for rendering context labels/tooltips.
+    pub fn contexts(&self) -> &[CommandContext] {
+        &self.contexts
+    }
+
+    /// Find a registered context by id.
+    pub fn context(&self, id: &str) -> Option<&CommandContext> {
+        self.contexts.iter().find(|c| c.id == id)
+    }
+
+    /// Return the current command registry (in insertion order).
+    ///
+    /// This is useful for building a full command palette list in the host application.
+    pub fn registry(&self) -> &[CommandSpec] {
+        &self.registry
     }
 
     /// 更新某个命令占位符的可选值（用于动态注入模块/脚本等列表）。
@@ -176,8 +201,7 @@ impl InputController {
             }
             InputKey::Backspace => {
                 if self.state.phase == InputPhase::EditingPlaceholder {
-                    let result = self.remove_placeholder();
-                    result
+                    self.remove_placeholder()
                 } else {
                     self.reset_to_idle();
                     self.state.step(key);
@@ -307,7 +331,7 @@ impl InputController {
                 self.state.placeholder_cursor = Some(
                     self.state
                         .placeholder_bindings
-                        .get(0)
+                        .first()
                         .map(|b| b.value.len())
                         .unwrap_or(0),
                 );
@@ -327,7 +351,7 @@ impl InputController {
                 let pos = self
                     .state
                     .placeholder_cursor
-                    .unwrap_or_else(|| binding.value.len())
+                    .unwrap_or(binding.value.len())
                     .min(binding.value.len());
                 binding.value.insert(pos, ch);
                 self.state.placeholder_cursor = Some(pos + ch.len_utf8());
@@ -376,10 +400,7 @@ impl InputController {
                 }
             }
             if let Some(binding) = self.state.placeholder_bindings.get_mut(idx) {
-                let cur = self
-                    .state
-                    .placeholder_cursor
-                    .unwrap_or_else(|| binding.value.len());
+                let cur = self.state.placeholder_cursor.unwrap_or(binding.value.len());
                 if cur == 0 {
                     self.state.rebuild_buffer();
                     return InputResult::Updated(self.state.clone());
@@ -593,10 +614,7 @@ impl InputController {
         let Some(binding) = self.state.placeholder_bindings.get(idx) else {
             return InputResult::Updated(self.state.clone());
         };
-        let cur = self
-            .state
-            .placeholder_cursor
-            .unwrap_or_else(|| binding.value.len());
+        let cur = self.state.placeholder_cursor.unwrap_or(binding.value.len());
         let len = binding.value.len();
         let new_cur = if delta.is_negative() {
             cur.saturating_sub(delta.unsigned_abs() as usize)
@@ -631,10 +649,7 @@ impl InputController {
         let Some(binding) = self.state.placeholder_bindings.get_mut(idx) else {
             return InputResult::Updated(self.state.clone());
         };
-        let cur = self
-            .state
-            .placeholder_cursor
-            .unwrap_or_else(|| binding.value.len());
+        let cur = self.state.placeholder_cursor.unwrap_or(binding.value.len());
         if cur >= binding.value.len() {
             self.state.rebuild_buffer();
             return InputResult::Updated(self.state.clone());
@@ -653,12 +668,10 @@ impl InputController {
         }
         let next = if forward {
             (self.state.candidate_index + 1) % len
+        } else if self.state.candidate_index == 0 {
+            len - 1
         } else {
-            if self.state.candidate_index == 0 {
-                len - 1
-            } else {
-                self.state.candidate_index - 1
-            }
+            self.state.candidate_index - 1
         };
         self.state.candidate_index = next;
         self.select_candidate();
@@ -780,7 +793,7 @@ mod tests {
             controller
                 .state()
                 .placeholder_bindings
-                .get(0)
+                .first()
                 .map(|b| b.value.as_str()),
             Some("")
         );

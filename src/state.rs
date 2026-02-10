@@ -19,6 +19,7 @@ pub enum InputKey {
 
 /// 事件处理结果。
 #[derive(Clone, Debug)]
+#[allow(clippy::large_enum_variant)]
 pub enum InputResult {
     Updated(InputState),
     Completed(String),
@@ -85,6 +86,12 @@ pub struct InputState {
     pub choice_candidates: Vec<String>,
     pub choice_index: Option<usize>,
     pub phase: InputPhase,
+}
+
+impl Default for InputState {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl InputState {
@@ -227,9 +234,7 @@ impl InputState {
                     binding.value.clone()
                 };
                 let disp_len = disp.len();
-                let inner = self
-                    .placeholder_cursor
-                    .unwrap_or_else(|| binding.value.len());
+                let inner = self.placeholder_cursor.unwrap_or(binding.value.len());
                 start + inner.min(disp_len)
             } else {
                 self.buffer.len()
