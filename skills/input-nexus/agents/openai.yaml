@@ -1,0 +1,4 @@
+interface:
+  display_name: "Input Nexus"
+  short_description: "Integrate and extend the input-nexus palette engine"
+  default_prompt: "Use $input-nexus to integrate a TUI/GUI command palette backed by input-nexus."
